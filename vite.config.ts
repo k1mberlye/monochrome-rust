@@ -50,7 +50,9 @@ export default defineConfig(({ mode }) => {
                         args: ['--disable-web-security'],
                     },
                 }),
-                headless: !!process.env.HEADLESS,
+                // GitHub Actions runners do not provide an X server.
+                // Keep local tests headed unless CI or HEADLESS is enabled.
+                headless: process.env.CI === 'true' || !!process.env.HEADLESS,
                 instances: [{ browser: 'chromium' }],
             },
         },
@@ -68,10 +70,9 @@ export default defineConfig(({ mode }) => {
                 '!lucide': '/node_modules/lucide-static/icons',
                 '!simpleicons': '/node_modules/simple-icons/icons',
                 '!': '/node_modules',
-
                 events: '/node_modules/events/events.js',
                 pocketbase: '/node_modules/pocketbase/dist/pocketbase.es.js',
-                stream: path.resolve(__dirname, 'stream-stub.js'), // Stub for stream module
+                stream: path.resolve(__dirname, 'stream-stub.js'),
             },
         },
         optimizeDeps: {
@@ -81,7 +82,6 @@ export default defineConfig(({ mode }) => {
                 '@sentry/browser',
                 '@capacitor/haptics',
                 'fuse.js',
-                // Pre-bundle everything tests pull in, so vitest doesn't reload mid-run on a cold cache.
                 '@capacitor/core',
                 '@capacitor/app',
                 '@capacitor/browser',
@@ -104,14 +104,8 @@ export default defineConfig(({ mode }) => {
             },
             fs: {
                 allow: ['.', 'node_modules'],
-                // host: true,
-                // allowedHosts: ['<your_tailscale_hostname>'], // e.g. pi5.tailf5f622.ts.net
             },
         },
-        // preview: {
-        //     host: true,
-        //     allowedHosts: ['<your_tailscale_hostname>'], // e.g. pi5.tailf5f622.ts.net
-        // },
         build: {
             outDir: 'dist',
             emptyOutDir: true,
@@ -142,8 +136,7 @@ export default defineConfig(({ mode }) => {
                     globPatterns: ['index.html', 'manifest.json'],
                     importScripts: ['media-readahead.js'],
                     cleanupOutdatedCaches: true,
-                    maximumFileSizeToCacheInBytes: 3 * 1024 * 1024, // 3 MiB limit
-                    // Define runtime caching strategies
+                    maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
                     runtimeCaching: [
                         {
                             urlPattern: ({ request }) =>
@@ -176,7 +169,7 @@ export default defineConfig(({ mode }) => {
                                 cacheName: 'images',
                                 expiration: {
                                     maxEntries: 500,
-                                    maxAgeSeconds: 30 * 24 * 60 * 60, // 30 Days
+                                    maxAgeSeconds: 30 * 24 * 60 * 60,
                                 },
                             },
                         },
@@ -188,15 +181,15 @@ export default defineConfig(({ mode }) => {
                                 cacheName: 'media',
                                 expiration: {
                                     maxEntries: 50,
-                                    maxAgeSeconds: 60 * 24 * 60 * 60, // 60 Days
+                                    maxAgeSeconds: 60 * 24 * 60 * 60,
                                 },
-                                rangeRequests: true, // Support scrubbing
+                                rangeRequests: true,
                             },
                         },
                     ],
                 },
                 includeAssets: ['discord.html'],
-                manifest: false, // Use existing public/manifest.json
+                manifest: false,
             }),
         ],
     };
