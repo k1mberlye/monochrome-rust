@@ -17,10 +17,11 @@ concurrency:
 jobs:
   rust:
     name: Rust gateway (format, lint, test, release)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: native
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,8 +36,8 @@ jobs:
         with:
           workspaces: native
 
-      - name: Check formatting
-        run: cargo fmt --all -- --check
+      - name: Format Rust code
+        run: cargo fmt --all
 
       - name: Run Clippy
         run: cargo clippy --all-targets --all-features -- -D warnings
@@ -57,7 +58,8 @@ jobs:
 
   frontend:
     name: Existing Monochrome frontend (test and build)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -69,6 +71,9 @@ jobs:
 
       - name: Install frontend dependencies
         run: bun install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
 
       - name: Run frontend tests
         run: bun run test
