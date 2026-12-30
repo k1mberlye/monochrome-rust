@@ -1,56 +1,39 @@
-# Monochrome Rust — integration and build status
+# Monochrome Rust migration status
 
-This repository keeps the original Monochrome web application and adds the supplied
-Rust API-gateway foundation in `native/`.
+This repository retains the existing Monochrome application and adds an optional
+Rust native API gateway foundation under `native/`.
 
-## GitHub Actions
+## Current state
 
-The workflow at `.github/workflows/monochrome-rust.yml` runs on pushes, pull requests,
-and manual dispatch. It independently:
+- Existing JavaScript/TypeScript/PWA source is retained.
+- `native/` contains the Rust gateway foundation from the supplied Rust source archive.
+- The gateway is a separate local service; the frontend is **not yet configured to use it**.
+- This is an integration foundation, not a complete Rust rewrite or feature-parity release.
 
-- checks Rust formatting;
-- runs Clippy with warnings denied;
-- runs Rust tests and builds the optimized Rust gateway;
-- installs the frontend dependencies using the committed Bun lockfile;
-- runs the existing frontend test suite and production Vite build;
-- uploads the Rust executable and frontend `dist/` as workflow artifacts.
-
-Open the repository's **Actions** tab to see the workflow run and download artifacts
-from a successful run.
-
-## Local commands
-
-Rust gateway:
+## Build and validate
 
 ```bash
 cd native
-cargo fmt --all -- --check
+cargo fmt --check
 cargo clippy --all-targets --all-features -- -D warnings
-cargo test --all-targets
+cargo test
 cargo build --release
 ```
 
-Frontend (from repository root):
-
-```bash
-bun install --frozen-lockfile
-bun run test
-bun run build
-```
-
-## Important scope boundary
-
-This is a buildable hybrid foundation, not a completed full Rust rewrite. The original
-frontend remains the user-facing application. The Rust gateway is a separate service
-and is not yet wired into frontend requests. It requires trusted upstream origins to
-serve API proxy requests:
+Configure trusted upstream origins before running:
 
 ```bash
 MONOCHROME_UPSTREAMS="https://api.monochrome.st" cargo run --release
 ```
 
-The Rust service defaults to `127.0.0.1:8787`. Keep it on loopback unless deployment
-security controls (authentication, rate limiting, and network policy) are configured.
+The default listener is `127.0.0.1:8787`. Do not expose it publicly without
+authentication, rate limits, endpoint allowlisting, and deployment hardening.
 
-No claim of reduced application RAM/CPU or feature parity should be made until the
-frontend integration, behavior tests, and before/after benchmarks are completed.
+## Next migration gates
+
+1. Build and test the Rust gateway independently.
+2. Inventory frontend API calls and authentication requirements.
+3. Add typed endpoint contracts and integration tests.
+4. Connect verified API operations through an opt-in frontend adapter.
+5. Benchmark CPU and memory against the existing implementation.
+6. Migrate further modules only when benchmarks and parity tests justify it.

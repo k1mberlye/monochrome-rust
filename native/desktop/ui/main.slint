@@ -2,136 +2,159 @@ import { Button, LineEdit } from "std-widgets.slint";
 
 export component MainWindow inherits Window {
     title: "Monochrome";
-    width: 1120px;
-    height: 760px;
-    background: #101010;
+    width: 1180px;
+    height: 790px;
+    background: #0c0d0f;
 
     callback navigate(string);
     callback search_requested(string);
-    callback play_pause_requested();
+    callback favorite_first();
+    callback queue_first();
+    callback clear_queue();
 
     in-out property <string> search-query: "";
     in-out property <string> active-page: "Home";
-    in-out property <string> search-status: "Search the Monochrome catalog";
-    in-out property <string> search-results: "Search results will appear here.";
+    in-out property <string> page-subtitle: "Your music, without the noise.";
+    in-out property <string> search-status: "Ready when you are.";
+    in-out property <string> search-results: "Search the Monochrome catalog to get started.";
+    in-out property <string> library-content: "Your saved music will appear here.";
+    in-out property <string> queue-content: "Your queue is empty.";
+    in-out property <string> player-title: "Nothing playing";
+    in-out property <string> player-artist: "Choose something from your collection";
+    in-out property <string> favorite-label: "♡  Save first result";
+    in-out property <bool> has-results: false;
 
     VerticalLayout {
         spacing: 0px;
-
         HorizontalLayout {
             spacing: 0px;
-
             Rectangle {
-                width: 220px;
-                background: #171717;
+                width: 224px;
+                background: #121417;
                 VerticalLayout {
-                    padding: 16px;
-                    spacing: 18px;
-                    Text { text: "MONOCHROME"; color: #f4f4f4; font-size: 19px; font-weight: 800; }
-                    Rectangle { height: 1px; background: #303030; }
-                    Text { text: "YOUR SPACE"; color: #777777; font-size: 10px; font-weight: 700; }
-                    for page in ["Home", "Search", "Discover", "Library", "Playlists"] : Rectangle {
-                        height: 38px;
-                        background: page == root.active-page ? #303030 : transparent;
+                    padding: 20px;
+                    spacing: 15px;
+                    Text { text: "◼  MONOCHROME"; color: #f5f5f5; font-size: 17px; font-weight: 800; }
+                    Text { text: "MUSIC, REFINED"; color: #73777f; font-size: 9px; font-weight: 700; }
+                    Rectangle { height: 1px; background: #292d32; }
+                    Text { text: "YOUR SPACE"; color: #73777f; font-size: 10px; font-weight: 700; }
+                    for page in ["Home", "Search", "Discover", "Library", "Playlists", "Queue", "Settings"] : Rectangle {
+                        height: 39px;
                         border-radius: 7px;
-                        Text {
-                            text: page;
-                            color: page == root.active-page ? #ffffff : #aaaaaa;
-                            vertical-alignment: center;
-                            horizontal-alignment: left;
-                            x: 12px;
-                        }
-                        TouchArea {
-                            clicked => {
-                                root.active-page = page;
-                                root.navigate(page);
-                            }
+                        background: page == root.active-page ? #292e34 : transparent;
+                        Text { text: page; color: page == root.active-page ? #ffffff : #a7abb2; font-size: 13px; vertical-alignment: center; x: 12px; }
+                        TouchArea { clicked => { root.active-page = page; root.navigate(page); } }
+                    }
+                    Rectangle { height: 1px; background: #292d32; }
+                    Text { text: "COLLECTION"; color: #73777f; font-size: 10px; font-weight: 700; }
+                    Text { text: "Favorites"; color: #a7abb2; font-size: 12px; }
+                    Text { text: "Recently played"; color: #a7abb2; font-size: 12px; }
+                    Rectangle { }
+                    Rectangle { background: #1b2025; border-radius: 8px; height: 75px;
+                        VerticalLayout { spacing: 5px;
+                            Text { text: "NATIVE DESKTOP"; color: #d6d9de; font-size: 10px; font-weight: 700; }
+                            Text { text: "Powered by Rust + Slint"; color: #818892; font-size: 10px; }
+                            Text { text: "No WebView runtime"; color: #818892; font-size: 10px; }
                         }
                     }
-                    Rectangle { height: 1px; background: #303030; }
-                    Text { text: "COLLECTION"; color: #777777; font-size: 10px; font-weight: 700; }
-                    Text { text: "Albums"; color: #aaaaaa; }
-                    Text { text: "Artists"; color: #aaaaaa; }
-                    Text { text: "Downloaded"; color: #aaaaaa; }
-                    Rectangle { height: 1px; background: #303030; }
-                    Text { text: "Settings"; color: #aaaaaa; }
-                    Rectangle { }
                 }
             }
-
             Rectangle {
-                background: #101010;
+                background: #0c0d0f;
                 VerticalLayout {
-                    padding: 24px;
+                    padding: 28px;
                     spacing: 18px;
                     HorizontalLayout {
                         alignment: center;
-                        Text {
-                            text: root.active-page;
-                            color: #ffffff;
-                            font-size: 27px;
-                            font-weight: 700;
-                            vertical-alignment: center;
+                        VerticalLayout {
+                            spacing: 4px;
+                            Text { text: root.active-page; color: #f4f5f6; font-size: 28px; font-weight: 700; }
+                            Text { text: root.page-subtitle; color: #858b94; font-size: 12px; }
                         }
                         Rectangle { }
                         LineEdit {
                             width: 280px;
-                            placeholder-text: "Search tracks, artists, albums";
+                            placeholder-text: "Tracks, artists, albums...";
                             text <=> root.search-query;
+                            accepted => { root.active-page = "Search"; root.search_requested(root.search-query); }
                         }
-                        Button {
-                            text: "Search";
-                            clicked => { root.search_requested(root.search-query); }
+                        Button { text: "Search"; clicked => { root.active-page = "Search"; root.search_requested(root.search-query); } }
+                    }
+                    Rectangle { height: 1px; background: #24282d; }
+                    if root.active-page == "Home" : Rectangle {
+                        background: #171a1e; border-radius: 12px; height: 210px;
+                        VerticalLayout { padding: 24px; spacing: 12px;
+                            Text { text: "A quieter way to listen."; color: #f4f5f6; font-size: 27px; font-weight: 700; }
+                            Text { text: "Discover music, build your library, and keep your listening space yours."; color: #a0a6af; font-size: 13px; }
+                            Rectangle { }
+                            Button { text: "Explore the catalog"; clicked => { root.active-page = "Search"; } }
                         }
                     }
-                    Text { text: "Native catalog search · no browser runtime"; color: #999999; font-size: 13px; }
-                    Rectangle {
-                        height: 34px;
-                        background: #191919;
-                        border-radius: 6px;
-                        Text { text: root.search-status; color: #c7c7c7; vertical-alignment: center; x: 12px; }
+                    if root.active-page == "Search" || root.active-page == "Discover" || root.active-page == "Home" : Rectangle {
+                        background: #14171a; border-radius: 10px; height: 40px;
+                        Text { text: root.search-status; color: #c6cbd1; font-size: 12px; vertical-alignment: center; x: 14px; }
                     }
-                    Rectangle {
-                        background: #191919;
-                        border-radius: 10px;
-                        height: 440px;
-                        clip: true;
-                        VerticalLayout {
-                            padding: 16px;
-                            spacing: 8px;
-                            Text { text: "CATALOG RESULTS"; color: #858585; font-size: 10px; font-weight: 700; }
-                            Text {
-                                text: root.search-results;
-                                color: #eeeeee;
-                                font-size: 13px;
-                                vertical-alignment: top;
-                                horizontal-alignment: left;
+                    if root.active-page == "Search" || root.active-page == "Discover" || root.active-page == "Home" : Rectangle {
+                        background: #14171a; border-radius: 12px; clip: true;
+                        VerticalLayout { padding: 18px; spacing: 12px;
+                            HorizontalLayout {
+                                Text { text: "CATALOG RESULTS"; color: #858c95; font-size: 10px; font-weight: 700; }
+                                Rectangle { }
+                                Button { text: root.favorite-label; enabled: root.has-results; clicked => { root.favorite_first(); } }
+                                Button { text: "+ Queue"; enabled: root.has-results; clicked => { root.queue_first(); } }
                             }
+                            Rectangle { height: 1px; background: #292e34; }
+                            Text { text: root.search-results; color: #e6e8eb; font-size: 13px; vertical-alignment: top; }
+                            Rectangle { }
+                        }
+                    }
+                    if root.active-page == "Library" || root.active-page == "Playlists" : Rectangle {
+                        background: #14171a; border-radius: 12px;
+                        VerticalLayout { padding: 18px; spacing: 12px;
+                            Text { text: "YOUR SAVED MUSIC"; color: #858c95; font-size: 10px; font-weight: 700; }
+                            Rectangle { height: 1px; background: #292e34; }
+                            Text { text: root.library-content; color: #e6e8eb; font-size: 13px; }
+                            Rectangle { }
+                        }
+                    }
+                    if root.active-page == "Queue" : Rectangle {
+                        background: #14171a; border-radius: 12px;
+                        VerticalLayout { padding: 18px; spacing: 12px;
+                            HorizontalLayout { Text { text: "UP NEXT"; color: #858c95; font-size: 10px; font-weight: 700; } Rectangle { } Button { text: "Clear queue"; clicked => { root.clear_queue(); } } }
+                            Rectangle { height: 1px; background: #292e34; }
+                            Text { text: root.queue-content; color: #e6e8eb; font-size: 13px; }
+                            Rectangle { }
+                        }
+                    }
+                    if root.active-page == "Settings" : Rectangle {
+                        background: #14171a; border-radius: 12px;
+                        VerticalLayout { padding: 18px; spacing: 12px;
+                            Text { text: "APPLICATION"; color: #858c95; font-size: 10px; font-weight: 700; }
+                            Text { text: "Monochrome Rust desktop · Native Slint interface"; color: #e6e8eb; font-size: 13px; }
+                            Text { text: "Library data is stored locally in your Monochrome application data directory."; color: #a0a6af; font-size: 12px; }
+                            Text { text: "Protected streaming and account sessions require the official service flow; no stream URLs or credentials are fabricated."; color: #a0a6af; font-size: 12px; }
                         }
                     }
                     Rectangle { }
                 }
             }
         }
-
         Rectangle {
-            height: 82px;
-            background: #1b1b1b;
-            border-color: #303030;
+            height: 88px;
+            background: #171a1e;
+            border-color: #30343a;
             border-width: 1px;
             HorizontalLayout {
                 padding: 16px;
-                spacing: 18px;
-                VerticalLayout {
-                    alignment: center;
-                    spacing: 3px;
-                    Text { text: "Nothing playing"; color: #eeeeee; font-size: 13px; }
-                    Text { text: "Native audio engine integration is next"; color: #888888; font-size: 11px; }
+                spacing: 16px;
+                Rectangle { width: 48px; height: 48px; background: #292e34; border-radius: 6px; Text { text: "M"; color: #d5d9df; font-size: 20px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; } }
+                VerticalLayout { alignment: center; spacing: 4px;
+                    Text { text: root.player-title; color: #f1f2f4; font-size: 12px; font-weight: 600; }
+                    Text { text: root.player-artist; color: #858c95; font-size: 10px; }
                 }
                 Rectangle { }
-                Button { text: "Play / Pause"; clicked => { root.play_pause_requested(); } }
-                Rectangle { }
-                Text { text: "00:00  ━━━━━━━━━━━━━  00:00"; color: #888888; vertical-alignment: center; }
+                Text { text: "Playback engine"; color: #747b84; font-size: 10px; vertical-alignment: center; }
+                Rectangle { width: 160px; }
             }
         }
     }

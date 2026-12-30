@@ -1,0 +1,1 @@
+Rust modules for the native Slint desktop client. `catalog.rs` handles public catalog metadata; `library.rs` owns local favorites and queue persistence; `main.rs` wires those services to the UI event loop.

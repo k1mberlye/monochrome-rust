@@ -279,4 +279,9 @@ We welcome contributions from the community! Please see our [Contributing Guide]
    <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=monochrome-music/monochrome&type=date&logscale&legend=top-left" />
    <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=monochrome-music/monochrome&type=date&logscale&legend=top-left" />
  </picture>
-</a>\n\n## Rust integration build\n\nThe Rust gateway foundation lives in [`native/`](native/). GitHub Actions validates\nthe Rust project and the existing frontend, then publishes build artifacts. See\n[`RUST_MIGRATION_STATUS.md`](RUST_MIGRATION_STATUS.md) for commands and current\nintegration boundaries.\n
+</a>
+
+
+## Rust migration
+
+See [RUST_MIGRATION_STATUS.md](RUST_MIGRATION_STATUS.md) for the current hybrid Rust integration status and build instructions.
