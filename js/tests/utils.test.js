@@ -1,5 +1,6 @@
 import { expect, test, describe, vi } from 'vitest';
 import * as utils from '../utils.js';
+import * as storage from '../storage.js';
 import { waveformGenerator } from '../waveform.js';
 
 vi.mock('../ModernSettings.js', () => ({
@@ -12,16 +13,12 @@ vi.mock('../icons.js', () => ({
     SVG_ATMOS: () => '<svg>atmos</svg>',
 }));
 
-vi.mock('../storage.js', async (importOriginal) => {
-    const actual = await importOriginal();
-    return {
-        ...actual,
-        qualityBadgeSettings: { isEnabled: vi.fn(() => true) },
-        coverArtSizeSettings: { getSize: vi.fn(() => '1280') },
-        trackDateSettings: { useAlbumYear: vi.fn(() => false) },
-        binauralDspSettings: {},
-    };
-});
+// Browser Mode: spy on the real module instead of using an async factory.
+vi.mock('../storage.js', { spy: true });
+
+vi.mocked(storage.qualityBadgeSettings.isEnabled).mockReturnValue(true);
+vi.mocked(storage.coverArtSizeSettings.getSize).mockReturnValue('1280');
+vi.mocked(storage.trackDateSettings.useAlbumYear).mockReturnValue(false);
 
 describe('utils.js', () => {
     describe('debounce', () => {
