@@ -1,0 +1,55 @@
+name: Native Desktop
+
+on:
+  push:
+    paths:
+      - "native/desktop/**"
+      - ".github/workflows/native-desktop.yml"
+  pull_request:
+    paths:
+      - "native/desktop/**"
+      - ".github/workflows/native-desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libfontconfig-dev libssl-dev
+      - name: Check
+        run: cargo check --manifest-path native/desktop/Cargo.toml
+      - name: Test
+        run: cargo test --manifest-path native/desktop/Cargo.toml
+      - name: Release build
+        run: cargo build --release --manifest-path native/desktop/Cargo.toml
+
+  windows-artifact:
+    name: Windows executable
+    runs-on: windows-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release --manifest-path native/desktop/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monochrome-desktop-windows-x64
+          path: native/desktop/target/release/monochrome-desktop.exe
+          if-no-files-found: error
