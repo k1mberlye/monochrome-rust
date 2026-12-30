@@ -29,3 +29,5 @@ bun.lockb,
 bun.lock
 .wrangler
 .opencode
+# Rust native gateway build output
+/native/target/
