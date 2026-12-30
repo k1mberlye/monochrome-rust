@@ -13,6 +13,7 @@ vi.mock('../icons.js', () => ({
 }));
 
 vi.mock('../storage.js', () => ({
+    exclusiveModeSettings: { isEnabled: vi.fn(() => false) },
     qualityBadgeSettings: { isEnabled: vi.fn(() => true) },
     coverArtSizeSettings: { getSize: vi.fn(() => '1280') },
     trackDateSettings: { useAlbumYear: vi.fn(() => false) },
