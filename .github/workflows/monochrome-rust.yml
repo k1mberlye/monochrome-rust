@@ -76,7 +76,7 @@ jobs:
         run: bunx playwright install --with-deps chromium
 
       - name: Run frontend tests
-        run: bun run test
+        run: bun run test:headless
 
       - name: Build frontend
         run: bun run build
