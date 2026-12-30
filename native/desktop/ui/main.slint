@@ -12,6 +12,8 @@ export component MainWindow inherits Window {
 
     in-out property <string> search-query: "";
     in-out property <string> active-page: "Home";
+    in-out property <string> search-status: "Search the Monochrome catalog";
+    in-out property <string> search-results: "Search results will appear here.";
 
     VerticalLayout {
         spacing: 0px;
@@ -19,36 +21,19 @@ export component MainWindow inherits Window {
         HorizontalLayout {
             spacing: 0px;
 
-            // Sidebar
             Rectangle {
                 width: 220px;
                 background: #171717;
-
                 VerticalLayout {
                     padding: 16px;
                     spacing: 18px;
-
-                    Text {
-                        text: "MONOCHROME";
-                        color: #f4f4f4;
-                        font-size: 19px;
-                        font-weight: 800;
-                    }
-
+                    Text { text: "MONOCHROME"; color: #f4f4f4; font-size: 19px; font-weight: 800; }
                     Rectangle { height: 1px; background: #303030; }
-
-                    Text {
-                        text: "YOUR SPACE";
-                        color: #777777;
-                        font-size: 10px;
-                        font-weight: 700;
-                    }
-
+                    Text { text: "YOUR SPACE"; color: #777777; font-size: 10px; font-weight: 700; }
                     for page in ["Home", "Search", "Discover", "Library", "Playlists"] : Rectangle {
                         height: 38px;
                         background: page == root.active-page ? #303030 : transparent;
                         border-radius: 7px;
-
                         Text {
                             text: page;
                             color: page == root.active-page ? #ffffff : #aaaaaa;
@@ -56,7 +41,6 @@ export component MainWindow inherits Window {
                             horizontal-alignment: left;
                             x: 12px;
                         }
-
                         TouchArea {
                             clicked => {
                                 root.active-page = page;
@@ -64,14 +48,8 @@ export component MainWindow inherits Window {
                             }
                         }
                     }
-
                     Rectangle { height: 1px; background: #303030; }
-                    Text {
-                        text: "COLLECTION";
-                        color: #777777;
-                        font-size: 10px;
-                        font-weight: 700;
-                    }
+                    Text { text: "COLLECTION"; color: #777777; font-size: 10px; font-weight: 700; }
                     Text { text: "Albums"; color: #aaaaaa; }
                     Text { text: "Artists"; color: #aaaaaa; }
                     Text { text: "Downloaded"; color: #aaaaaa; }
@@ -81,14 +59,11 @@ export component MainWindow inherits Window {
                 }
             }
 
-            // Main content
             Rectangle {
                 background: #101010;
-
                 VerticalLayout {
                     padding: 24px;
-                    spacing: 22px;
-
+                    spacing: 18px;
                     HorizontalLayout {
                         alignment: center;
                         Text {
@@ -109,92 +84,41 @@ export component MainWindow inherits Window {
                             clicked => { root.search_requested(root.search-query); }
                         }
                     }
-
-                    Text {
-                        text: "Your music, without compromise.";
-                        color: #999999;
-                        font-size: 14px;
-                    }
-
+                    Text { text: "Native catalog search · no browser runtime"; color: #999999; font-size: 13px; }
                     Rectangle {
-                        height: 170px;
-                        background: #242424;
-                        border-radius: 12px;
-
+                        height: 34px;
+                        background: #191919;
+                        border-radius: 6px;
+                        Text { text: root.search-status; color: #c7c7c7; vertical-alignment: center; x: 12px; }
+                    }
+                    Rectangle {
+                        background: #191919;
+                        border-radius: 10px;
+                        height: 440px;
+                        clip: true;
                         VerticalLayout {
-                            padding: 24px;
-                            spacing: 10px;
+                            padding: 16px;
+                            spacing: 8px;
+                            Text { text: "CATALOG RESULTS"; color: #858585; font-size: 10px; font-weight: 700; }
                             Text {
-                                text: "WELCOME TO MONOCHROME";
-                                color: #bdbdbd;
-                                font-size: 11px;
-                                font-weight: 700;
-                            }
-                            Text {
-                                text: "A native listening experience.";
-                                color: #ffffff;
-                                font-size: 25px;
-                                font-weight: 700;
-                            }
-                            Text {
-                                text: "The desktop foundation is ready for the feature migration.";
-                                color: #aaaaaa;
+                                text: root.search-results;
+                                color: #eeeeee;
                                 font-size: 13px;
+                                vertical-alignment: top;
+                                horizontal-alignment: left;
                             }
                         }
                     }
-
-                    HorizontalLayout {
-                        Text {
-                            text: "Recently played";
-                            color: #ffffff;
-                            font-size: 19px;
-                            font-weight: 700;
-                        }
-                        Rectangle { }
-                        Text { text: "See all"; color: #999999; }
-                    }
-
-                    Rectangle {
-                        background: #191919;
-                        border-radius: 8px;
-                        height: 52px;
-                        HorizontalLayout {
-                            padding: 12px;
-                            spacing: 14px;
-                            Text { text: "01"; color: #777777; }
-                            Text { text: "No track selected"; color: #eeeeee; }
-                            Rectangle { }
-                            Text { text: "—"; color: #777777; }
-                        }
-                    }
-
-                    Rectangle {
-                        background: #191919;
-                        border-radius: 8px;
-                        height: 52px;
-                        HorizontalLayout {
-                            padding: 12px;
-                            spacing: 14px;
-                            Text { text: "02"; color: #777777; }
-                            Text { text: "Your library will appear here"; color: #eeeeee; }
-                            Rectangle { }
-                            Text { text: "—"; color: #777777; }
-                        }
-                    }
-
                     Rectangle { }
                 }
             }
         }
 
-        // Persistent playback bar
         Rectangle {
             height: 82px;
             background: #1b1b1b;
             border-color: #303030;
             border-width: 1px;
-
             HorizontalLayout {
                 padding: 16px;
                 spacing: 18px;
@@ -202,13 +126,10 @@ export component MainWindow inherits Window {
                     alignment: center;
                     spacing: 3px;
                     Text { text: "Nothing playing"; color: #eeeeee; font-size: 13px; }
-                    Text { text: "Choose something from your library"; color: #888888; font-size: 11px; }
+                    Text { text: "Native audio engine integration is next"; color: #888888; font-size: 11px; }
                 }
                 Rectangle { }
-                Button {
-                    text: "Play / Pause";
-                    clicked => { root.play_pause_requested(); }
-                }
+                Button { text: "Play / Pause"; clicked => { root.play_pause_requested(); } }
                 Rectangle { }
                 Text { text: "00:00  ━━━━━━━━━━━━━  00:00"; color: #888888; vertical-alignment: center; }
             }
