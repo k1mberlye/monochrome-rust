@@ -21,9 +21,10 @@ jobs:
     defaults:
       run:
         working-directory: native
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
@@ -48,7 +49,7 @@ jobs:
         run: cargo build --release
 
       - name: Upload Rust Linux artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: monochrome-rust-gateway-linux-x86_64
           path: native/target/release/monochrome-rust
@@ -58,9 +59,10 @@ jobs:
   frontend:
     name: Existing Monochrome frontend (test and build)
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Bun
         uses: oven-sh/setup-bun@v2
@@ -70,6 +72,9 @@ jobs:
       - name: Install frontend dependencies
         run: bun install --frozen-lockfile
 
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+
       - name: Run frontend tests
         run: bun run test
 
@@ -77,7 +82,7 @@ jobs:
         run: bun run build
 
       - name: Upload frontend artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: monochrome-frontend-dist
           path: dist/
