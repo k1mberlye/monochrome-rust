@@ -1,13 +1,13 @@
-# Slint CI syntax fix
+# Second Slint CI fix
 
-Replace `native/desktop/ui/main.slint` in your repository with the file in this archive.
+Replace `native/desktop/ui/main.slint` with the file in this archive.
 
-The CI failure was caused by CSS-style two-value `padding` declarations. Slint expects a single length value for this property, so the declarations were changed to valid single-value padding.
+The latest Native Desktop run found a second Slint compile error: Slint does not allow setting both `width` and `min-width`, or both `height` and `min-height`, on this Window. The redundant `min-width` and `min-height` declarations have been removed.
 
-Then commit and push:
+Commit message:
 
 ```text
-fix(desktop): correct Slint padding syntax
+fix(desktop): remove conflicting Slint window dimensions
 ```
 
-The workflow should run again automatically after push.
+Push the commit and check the new Native Desktop run.
