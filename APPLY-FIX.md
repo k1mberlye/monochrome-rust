@@ -1,13 +1,15 @@
-# Second Slint CI fix
+# Complete Slint syntax fix
 
-Replace `native/desktop/ui/main.slint` with the file in this archive.
+Replace `native/desktop/ui/main.slint` in the repository with this file.
 
-The latest Native Desktop run found a second Slint compile error: Slint does not allow setting both `width` and `min-width`, or both `height` and `min-height`, on this Window. The redundant `min-width` and `min-height` declarations have been removed.
+This patch fixes both previously reported classes of errors:
+- Removes the conflicting `min-width` and `min-height` declarations.
+- Replaces all CSS-style two-value `padding` declarations with valid single-value Slint padding.
 
 Commit message:
 
 ```text
-fix(desktop): remove conflicting Slint window dimensions
+fix(desktop): correct Slint window and padding syntax
 ```
 
-Push the commit and check the new Native Desktop run.
+Push and check the latest **Native Desktop** workflow.
